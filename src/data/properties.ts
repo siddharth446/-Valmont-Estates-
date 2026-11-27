@@ -1,3 +1,12 @@
+import heroLuxoraEstateImg from '../assets/images/hero_luxora_estate_1795779772273.jpg';
+import insightUrbanTowersImg from '../assets/images/insight_urban_towers_1795779775875.jpg';
+import interiorDuskPavilionImg from '../assets/images/interior_dusk_pavilion_1795779774697.jpg';
+import interiorLivingGalleryImg from '../assets/images/interior_living_gallery_1795779774288.jpg';
+import propAlpineRetreatImg from '../assets/images/prop_alpine_retreat_1795779774615.jpg';
+import propAzureMalibuImg from '../assets/images/prop_azure_malibu_1795779772798.jpg';
+import propKyotoSanctuaryImg from '../assets/images/prop_kyoto_sanctuary_1795779774330.jpg';
+import propRivieraVillaImg from '../assets/images/prop_riviera_villa_1795779773920.jpg';
+import propSkylinePenthouseImg from '../assets/images/prop_skyline_penthouse_1795779773211.jpg';
 import type {
   AdvisoryService,
   CurrencyCode,
@@ -6,10 +15,10 @@ import type {
   Testimonial,
 } from '../types/realEstate';
 
-export const HERO_IMAGE = '/src/assets/images/hero_luxora_estate_1795779772273.jpg';
-export const INTERIOR_LIVING_IMAGE = '/src/assets/images/interior_living_gallery_1795779774288.jpg';
-export const INTERIOR_DUSK_IMAGE = '/src/assets/images/interior_dusk_pavilion_1795779774697.jpg';
-export const KYOTO_SANCTUARY_IMAGE = '/src/assets/images/prop_kyoto_sanctuary_1795779774330.jpg';
+export const HERO_IMAGE = heroLuxoraEstateImg;
+export const INTERIOR_LIVING_IMAGE = interiorLivingGalleryImg;
+export const INTERIOR_DUSK_IMAGE = interiorDuskPavilionImg;
+export const KYOTO_SANCTUARY_IMAGE = propKyotoSanctuaryImg;
 
 export const CURRENCY_RATES: Record<CurrencyCode, { symbol: string; rate: number }> = {
   USD: { symbol: '$', rate: 1 },
@@ -41,11 +50,11 @@ export const PROPERTIES: Property[] = [
     architect: 'Studio Halcyon',
     energyRating: 'Net-Zero Solar + Geothermal',
     projectedYieldPct: 5.4,
-    imageUrl: '/src/assets/images/prop_azure_malibu_1795779772798.jpg',
+    imageUrl: propAzureMalibuImg,
     galleryImages: [
-      '/src/assets/images/prop_azure_malibu_1795779772798.jpg',
-      '/src/assets/images/interior_living_gallery_1795779774288.jpg',
-      '/src/assets/images/hero_luxora_estate_1795779772273.jpg',
+      propAzureMalibuImg,
+      interiorLivingGalleryImg,
+      heroLuxoraEstateImg,
     ],
     summary: 'Cantilevered coastal cedar and glass pavilion suspended above the Pacific shoreline.',
     description:
@@ -79,11 +88,11 @@ export const PROPERTIES: Property[] = [
     architect: 'Kestrel & Partners',
     energyRating: 'LEED Platinum Certified',
     projectedYieldPct: 4.9,
-    imageUrl: '/src/assets/images/prop_skyline_penthouse_1795779773211.jpg',
+    imageUrl: propSkylinePenthouseImg,
     galleryImages: [
-      '/src/assets/images/prop_skyline_penthouse_1795779773211.jpg',
-      '/src/assets/images/insight_urban_towers_1795779775875.jpg',
-      '/src/assets/images/interior_living_gallery_1795779774288.jpg',
+      propSkylinePenthouseImg,
+      insightUrbanTowersImg,
+      interiorLivingGalleryImg,
     ],
     summary: 'Duplex glass residence crowned by a cantilevered plunge pool and 360-degree skyline vistas.',
     description:
@@ -117,11 +126,11 @@ export const PROPERTIES: Property[] = [
     architect: 'Nordic Timber Collective',
     energyRating: 'Passive House Envelope',
     projectedYieldPct: 6.1,
-    imageUrl: '/src/assets/images/prop_alpine_retreat_1795779774615.jpg',
+    imageUrl: propAlpineRetreatImg,
     galleryImages: [
-      '/src/assets/images/prop_alpine_retreat_1795779774615.jpg',
-      '/src/assets/images/interior_dusk_pavilion_1795779774697.jpg',
-      '/src/assets/images/interior_living_gallery_1795779774288.jpg',
+      propAlpineRetreatImg,
+      interiorDuskPavilionImg,
+      interiorLivingGalleryImg,
     ],
     summary: 'Charred steel and warm redwood mountain sanctuary with direct views of the Maroon Bells.',
     description:
@@ -155,11 +164,11 @@ export const PROPERTIES: Property[] = [
     architect: 'Atelier Côte d’Azur',
     energyRating: 'HQE Mediterranean Gold',
     projectedYieldPct: 5.8,
-    imageUrl: '/src/assets/images/prop_riviera_villa_1795779773920.jpg',
+    imageUrl: propRivieraVillaImg,
     galleryImages: [
-      '/src/assets/images/prop_riviera_villa_1795779773920.jpg',
-      '/src/assets/images/prop_azure_malibu_1795779772798.jpg',
-      '/src/assets/images/interior_living_gallery_1795779774288.jpg',
+      propRivieraVillaImg,
+      propAzureMalibuImg,
+      interiorLivingGalleryImg,
     ],
     summary: 'Sculptural limestone coastal estate framed by ancient olive groves and Mediterranean vistas.',
     description:
@@ -193,11 +202,11 @@ export const PROPERTIES: Property[] = [
     architect: 'Takahashi & Studio',
     energyRating: 'CASBEE S-Rank',
     projectedYieldPct: 4.6,
-    imageUrl: '/src/assets/images/prop_kyoto_sanctuary_1795779774330.jpg',
+    imageUrl: propKyotoSanctuaryImg,
     galleryImages: [
-      '/src/assets/images/prop_kyoto_sanctuary_1795779774330.jpg',
-      '/src/assets/images/interior_living_gallery_1795779774288.jpg',
-      '/src/assets/images/interior_dusk_pavilion_1795779774697.jpg',
+      propKyotoSanctuaryImg,
+      interiorLivingGalleryImg,
+      interiorDuskPavilionImg,
     ],
     summary: 'Contemplative courtyard residence arranged around a tranquil reflecting pool and moss garden.',
     description:
@@ -230,11 +239,11 @@ export const PROPERTIES: Property[] = [
     architect: 'Verve Architecture',
     energyRating: 'LEED Gold + Microgrid',
     projectedYieldPct: 5.2,
-    imageUrl: '/src/assets/images/interior_dusk_pavilion_1795779774697.jpg',
+    imageUrl: interiorDuskPavilionImg,
     galleryImages: [
-      '/src/assets/images/interior_dusk_pavilion_1795779774697.jpg',
-      '/src/assets/images/hero_luxora_estate_1795779772273.jpg',
-      '/src/assets/images/interior_living_gallery_1795779774288.jpg',
+      interiorDuskPavilionImg,
+      heroLuxoraEstateImg,
+      interiorLivingGalleryImg,
     ],
     summary: 'Timber-and-glass estate nestled beneath heritage valley oaks with private vineyard rows.',
     description:
@@ -268,11 +277,11 @@ export const PROPERTIES: Property[] = [
     architect: 'Morrow Atelier',
     energyRating: 'Net-Positive Solar',
     projectedYieldPct: 5.0,
-    imageUrl: '/src/assets/images/hero_luxora_estate_1795779772273.jpg',
+    imageUrl: heroLuxoraEstateImg,
     galleryImages: [
-      '/src/assets/images/hero_luxora_estate_1795779772273.jpg',
-      '/src/assets/images/interior_living_gallery_1795779774288.jpg',
-      '/src/assets/images/prop_azure_malibu_1795779772798.jpg',
+      heroLuxoraEstateImg,
+      interiorLivingGalleryImg,
+      propAzureMalibuImg,
     ],
     summary: 'Multi-level cantilevered bronze, cedar, and architectural concrete compound overlooking the basin.',
     description:
@@ -305,11 +314,11 @@ export const PROPERTIES: Property[] = [
     architect: 'Alder & Stone Architects',
     energyRating: 'Zero-Carbon All-Electric',
     projectedYieldPct: 4.8,
-    imageUrl: '/src/assets/images/insight_urban_towers_1795779775875.jpg',
+    imageUrl: insightUrbanTowersImg,
     galleryImages: [
-      '/src/assets/images/insight_urban_towers_1795779775875.jpg',
-      '/src/assets/images/prop_skyline_penthouse_1795779773211.jpg',
-      '/src/assets/images/interior_living_gallery_1795779774288.jpg',
+      insightUrbanTowersImg,
+      propSkylinePenthouseImg,
+      interiorLivingGalleryImg,
     ],
     summary: 'Full-floor corner sky residence capturing Hudson River sunsets and downtown skyline panoramas.',
     description:
@@ -337,7 +346,7 @@ export const MARKET_ARTICLES: MarketArticle[] = [
     title: 'The Future of Smart Homes in Luxury Real Estate',
     excerpt:
       'How invisible building automation, microgrid energy independence, and circadian wellness environments now command an 18% resale premium.',
-    imageUrl: '/src/assets/images/interior_living_gallery_1795779774288.jpg',
+    imageUrl: interiorLivingGalleryImg,
     author: 'Elena Rostova',
     authorRole: 'Head of Global Research',
     content: [
@@ -354,7 +363,7 @@ export const MARKET_ARTICLES: MarketArticle[] = [
     title: 'Minimalism: Why Less is More in Modern Architecture',
     excerpt:
       'Why tactile limestone, weathered cedar, and generous negative space outperform ornamental excess in long-term architectural value.',
-    imageUrl: '/src/assets/images/interior_dusk_pavilion_1795779774697.jpg',
+    imageUrl: interiorDuskPavilionImg,
     author: 'Julian Vance',
     authorRole: 'Chief Architectural Curator',
     content: [
@@ -371,7 +380,7 @@ export const MARKET_ARTICLES: MarketArticle[] = [
     title: 'Global Property Hotspots for 2026 and Beyond',
     excerpt:
       'Cross-border capital flows point toward coastal Mediterranean enclaves, alpine wellness hubs, and low-density urban sanctuaries.',
-    imageUrl: '/src/assets/images/insight_urban_towers_1795779775875.jpg',
+    imageUrl: insightUrbanTowersImg,
     author: 'Marcus Chen',
     authorRole: 'Managing Director, Capital Markets',
     content: [

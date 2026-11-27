@@ -237,7 +237,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       const message =
         error instanceof Error ? error.message : 'Unable to sign in with Google.';
-      if (!message.includes('popup-closed-by-user')) {
+      if (message.includes('unauthorized-domain')) {
+        setAuthError(
+          `Add ${window.location.hostname} in Firebase Console → Authentication → Settings → Authorized domains to enable Google Sign-In here.`,
+        );
+      } else if (!message.includes('popup-closed-by-user')) {
         setAuthError('Sign-in was interrupted. Please allow popups and try again.');
       }
       return null;
