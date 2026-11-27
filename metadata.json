@@ -1,0 +1,8 @@
+{
+  "name": "Luxora Estates",
+  "description": "Architectural luxury real estate portfolio with advanced property search filters, private consultations, investment estimator, and authenticated client portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
