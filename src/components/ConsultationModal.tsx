@@ -19,10 +19,14 @@ const SERVICES: ServiceType[] = [
   'Architectural Advisory',
 ];
 
+function localDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+}
+
 function getDefaultDate(): string {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 2);
-  return tomorrow.toISOString().split('T')[0];
+  return localDate(tomorrow);
 }
 
 export function ConsultationModal({
@@ -31,7 +35,7 @@ export function ConsultationModal({
   initialProperty,
   initialService,
 }: ConsultationModalProps) {
-  const { user, signInWithGoogle, createConsultation } = useAuth();
+  const { user, signInWithGoogle, createConsultation, authError } = useAuth();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -51,6 +55,8 @@ export function ConsultationModal({
   useEffect(() => {
     if (isOpen) {
       setFullName(user?.displayName || '');
+      setPhone('');
+      setNotes('');
       setEmail(user?.email || '');
       setServiceType(initialService || (initialProperty ? 'Private Viewing' : 'Buy Property'));
       setPropertyId(initialProperty?.id || '');
@@ -58,7 +64,7 @@ export function ConsultationModal({
       setError(null);
       setConfirmation(null);
     }
-  }, [isOpen, user, initialProperty, initialService]);
+  }, [isOpen, initialProperty, initialService]);
 
   if (!isOpen) return null;
 
@@ -74,8 +80,8 @@ export function ConsultationModal({
       setError('Please enter a valid email address.');
       return;
     }
-    if (!preferredDate) {
-      setError('Please choose a preferred date.');
+    if (!preferredDate || preferredDate < localDate(new Date())) {
+      setError('Please choose today or a future date.');
       return;
     }
 
@@ -85,6 +91,7 @@ export function ConsultationModal({
       if (requireGoogleSignIn && !activeUser) {
         activeUser = await signInWithGoogle();
         if (!activeUser) {
+          setError('Sign-in did not complete. Try again or use the demo booking.');
           setSubmitting(false);
           return;
         }
@@ -150,7 +157,7 @@ export function ConsultationModal({
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <h3 className="font-serif text-2xl font-semibold text-[#0F141E]">
-              Consultation Request Received
+              {confirmation.persisted ? 'Consultation Request Received' : 'Demo Booking Created'}
             </h3>
             <p className="text-sm text-neutral-600 max-w-md mx-auto leading-relaxed">
               Your <span className="font-medium text-[#0F141E]">{confirmation.service}</span>{' '}
@@ -158,10 +165,10 @@ export function ConsultationModal({
               <span className="font-medium text-[#0F141E] tabular-nums">
                 {confirmation.date}
               </span>{' '}
-              has been logged.{' '}
+              {confirmation.persisted ? 'has been requested.' : 'has been added to this demo session.'}{' '}
               {confirmation.persisted
                 ? 'You can track or manage this appointment anytime in your Client Portal.'
-                : 'A senior partner will respond directly via email within 4 business hours.'}
+                : 'No enquiry was sent. Open Client Portal to view or cancel the sample booking. Your contact information was not stored.'}
             </p>
             <div className="pt-2">
               <button
@@ -238,7 +245,7 @@ export function ConsultationModal({
                   <input
                     type="date"
                     required
-                    min={new Date().toISOString().split('T')[0]}
+                    min={localDate(new Date())}
                     value={preferredDate}
                     onChange={(e) => setPreferredDate(e.target.value)}
                     className="w-full h-11 pl-10 pr-3.5 rounded-lg border border-neutral-300 text-sm tabular-nums focus:outline-none focus:border-[#9A7B4F]"
@@ -294,8 +301,9 @@ export function ConsultationModal({
               />
             </div>
 
-            {error && (
-              <p className="text-xs text-rose-600 font-medium">{error}</p>
+            {!user && <p className="text-xs text-neutral-600 bg-[#F3F1EC] rounded-lg p-3">Portfolio demo: use sample contact details. Guest bookings are not sent to any agent.</p>}
+            {(error || authError) && (
+              <p className="text-xs text-rose-600 font-medium">{error || authError}</p>
             )}
 
             <div className="pt-2 flex flex-col sm:flex-row gap-3">
@@ -307,7 +315,7 @@ export function ConsultationModal({
                 >
                   {submitting
                     ? 'Saving to Client Portal...'
-                    : 'Confirm Appointment'}
+                    : 'Request Appointment'}
                 </button>
               ) : (
                 <>
@@ -324,7 +332,7 @@ export function ConsultationModal({
                     disabled={submitting}
                     className="py-3.5 px-5 rounded-full border border-neutral-300 text-[#0F141E] text-sm font-medium hover:border-[#090E1A] transition-colors cursor-pointer disabled:opacity-60"
                   >
-                    Submit as Guest
+                    Create Demo Booking
                   </button>
                 </>
               )}
