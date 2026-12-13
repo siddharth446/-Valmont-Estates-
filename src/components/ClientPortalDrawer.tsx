@@ -95,7 +95,7 @@ export function ClientPortalDrawer({
 
         {/* Body */}
         <div className="p-6 flex-1 space-y-6">
-          {!user ? (
+          {!user && (
             <div className="py-8 space-y-6">
               {authReason && (
                 <div className="rounded-xl bg-[#F3F1EC] border border-[#9A7B4F]/30 p-4 text-sm text-[#0F141E]">
@@ -108,9 +108,7 @@ export function ClientPortalDrawer({
                   Sign in to your private portfolio
                 </h3>
                 <p className="text-sm text-neutral-600 leading-relaxed">
-                  Authenticate securely with your Google account to shortlist
-                  residences, attach private architectural notes, and track
-                  scheduled consultations across devices.
+                  Explore your demo shortlist and sample bookings below without signing in. Google sign-in is optional for cloud sync. Do not enter sensitive information in the demo.
                 </p>
               </div>
 
@@ -150,42 +148,43 @@ export function ClientPortalDrawer({
                 <span>Continue with Google</span>
               </button>
             </div>
-          ) : (
+          )}
+          {(
             <>
               {/* Profile Summary */}
               <div className="bg-[#F8F7F4] border border-neutral-200 rounded-2xl p-5 space-y-4">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3 min-w-0">
-                    {user.photoURL ? (
+                    {user?.photoURL ? (
                       <img
-                        src={user.photoURL}
-                        alt={user.displayName || 'Client avatar'}
+                        src={user?.photoURL}
+                        alt={user?.displayName || 'Client avatar'}
                         referrerPolicy="no-referrer"
                         className="w-11 h-11 rounded-full object-cover border border-neutral-200 shrink-0"
                       />
                     ) : (
                       <div className="w-11 h-11 rounded-full bg-[#090E1A] text-white font-serif text-lg flex items-center justify-center shrink-0">
-                        {(user.displayName || user.email || 'V')[0].toUpperCase()}
+                        {(user?.displayName || user?.email || 'V')[0].toUpperCase()}
                       </div>
                     )}
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-[#0F141E] truncate">
-                        {user.displayName || 'Valmont Client'}
+                        {user?.displayName || 'Demo visitor'}
                       </p>
                       <p className="text-xs text-neutral-500 truncate">
-                        {user.email}
+                        {user?.email || 'Local demo · not an account'}
                       </p>
                     </div>
                   </div>
 
-                  <button
+                  {user && <button
                     type="button"
                     onClick={() => void signOut()}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-300 text-xs font-medium text-neutral-700 hover:text-[#090E1A] hover:border-[#090E1A] transition-colors cursor-pointer shrink-0"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     <span>Sign Out</span>
-                  </button>
+                  </button>}
                 </div>
 
                 <div className="pt-3 border-t border-neutral-200 flex items-center justify-between">
@@ -312,7 +311,7 @@ export function ClientPortalDrawer({
                                 maxLength={400}
                                 value={noteDraft}
                                 onChange={(e) => setNoteDraft(e.target.value)}
-                                placeholder="Add private architectural or financing notes..."
+                                placeholder="Add a sample property note (no sensitive information)..."
                                 className="w-full p-2.5 text-xs rounded-lg border border-neutral-300 focus:outline-none focus:border-[#9A7B4F]"
                               />
                               <div className="flex items-center gap-2">
