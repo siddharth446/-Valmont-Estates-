@@ -90,6 +90,9 @@ function ValmontAppContent() {
       />
 
       <main className="flex-1">
+        <div className="bg-[#F3F1EC] border-b border-neutral-200 px-4 py-2.5 text-center text-xs text-[#0F141E]">
+          Interactive concept by <a href="https://nexaplusestudio.com/" target="_blank" rel="noopener noreferrer" className="font-semibold underline">NexaPlus Studio</a> · Illustrative properties, prices and market data · Guest bookings are demo only.
+        </div>
         <HeroSection onOpenConsultation={() => openConsultation()} />
 
         <PhilosophySection onOpenStory={() => setStoryOpen(true)} />
@@ -169,10 +172,8 @@ function ValmontAppContent() {
         onRemoveProperty={(id) =>
           setCompareIds((prev) => prev.filter((item) => item !== id))
         }
-        onSelectProperty={(prop) => setSelectedProperty(prop)}
-        onBookViewing={(prop) =>
-          openConsultation({ property: prop, service: 'Private Viewing' })
-        }
+        onSelectProperty={(prop) => { setCompareOpen(false); setSelectedProperty(prop); }}
+        onBookViewing={(prop) => { setCompareOpen(false); openConsultation({ property: prop, service: 'Private Viewing' }); }}
       />
 
       <ConsultationModal
