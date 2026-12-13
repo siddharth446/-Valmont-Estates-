@@ -39,7 +39,7 @@ export function Footer({
       setFeedback(
         result.persisted
           ? 'Subscribed to Valmont Market Intelligence in your member account.'
-          : 'Subscribed to Valmont Market Intelligence dispatches.',
+          : 'Demo completed. No email was stored and no real newsletter subscription was created.',
       );
       setEmail('');
     } catch {
