@@ -49,11 +49,10 @@ const MARKET_REGIONS: RegionFilter[] = [
 
 export function PropertyListingsSection({
   onSelectProperty,
-  onRequestAuth,
   compareIds,
   onToggleCompare,
 }: PropertyListingsSectionProps) {
-  const { user, currency, setCurrency, savedProperties, toggleSavedProperty } =
+  const { currency, setCurrency, savedProperties, toggleSavedProperty } =
     useAuth();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -163,10 +162,6 @@ export function PropertyListingsSection({
     property: Property,
   ) => {
     e.stopPropagation();
-    if (!user) {
-      onRequestAuth(`Sign in to save ${property.title} to your private shortlist.`);
-      return;
-    }
     setSavingId(property.id);
     try {
       await toggleSavedProperty(property);
@@ -360,10 +355,6 @@ export function PropertyListingsSection({
             <button
               type="button"
               onClick={() => {
-                if (!user) {
-                  onRequestAuth('Sign in to view your saved property shortlist.');
-                  return;
-                }
                 setSavedOnly((prev) => !prev);
               }}
               className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
@@ -374,7 +365,7 @@ export function PropertyListingsSection({
             >
               <Bookmark className="w-3.5 h-3.5" />
               <span>
-                Saved Shortlist{user ? ` (${savedProperties.length})` : ''}
+                Saved Shortlist ({savedProperties.length})
               </span>
             </button>
 
