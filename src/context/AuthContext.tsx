@@ -71,14 +71,28 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+// The public portfolio demo is isolated from Firebase and does not retain
+// contact information. Session storage is optional (private browsing safe).
+function readDemo<T>(key: string, fallback: T): T {
+  try { const raw = sessionStorage.getItem('valmont.demo.' + key); return raw ? JSON.parse(raw) as T : fallback; }
+  catch { return fallback; }
+}
+function writeDemo(key: string, value: unknown) {
+  try { sessionStorage.setItem('valmont.demo.' + key, JSON.stringify(value)); } catch { /* session-only state still works */ }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [currency, setCurrencyState] = useState<CurrencyCode>('USD');
+  const [currency, setCurrencyState] = useState<CurrencyCode>(() => readDemo<CurrencyCode>('currency', 'USD'));
   const [savedProperties, setSavedProperties] = useState<SavedPropertyRecord[]>([]);
   const [consultations, setConsultations] = useState<ConsultationRecord[]>([]);
   const [allConsultations, setAllConsultations] = useState<ConsultationRecord[]>([]);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [guestSaved, setGuestSaved] = useState<SavedPropertyRecord[]>(() => readDemo('saved', []));
+  const [guestBookings, setGuestBookings] = useState<ConsultationRecord[]>(() => readDemo('bookings', []));
+  useEffect(() => { writeDemo('saved', guestSaved); }, [guestSaved]);
+  useEffect(() => { writeDemo('bookings', guestBookings); }, [guestBookings]);
 
   const isAdmin = Boolean(
     user && user.email === ADMIN_EMAIL && user.emailVerified,
@@ -88,6 +102,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
+      setSavedProperties([]);
+      setConsultations([]);
+      setAllConsultations([]);
       if (currentUser && currentUser.emailVerified) {
         const userRef = doc(db, 'users', currentUser.uid);
         try {
@@ -114,7 +131,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
           }
         } catch (error) {
-          handleFirestoreError(error, OperationType.WRITE, `users/${currentUser.uid}`);
+          setAuthError('Your cloud profile could not be loaded. You can still browse the collection.');
         }
       } else {
         setSavedProperties([]);
@@ -152,7 +169,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setSavedProperties(items);
       },
       (error) => {
-        handleFirestoreError(error, OperationType.LIST, savedPath);
+        setAuthError('Cloud shortlist is unavailable. Please retry signing in.');
       },
     );
 
@@ -186,7 +203,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setConsultations(items);
       },
       (error) => {
-        handleFirestoreError(error, OperationType.LIST, consultPath);
+        setAuthError('Cloud bookings are unavailable. Please retry signing in.');
       },
     );
 
@@ -217,7 +234,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setAllConsultations(items);
         },
         (error) => {
-          handleFirestoreError(error, OperationType.LIST, consultPath);
+          setAuthError('Cloud administration is unavailable.');
         },
       );
     }
@@ -255,6 +272,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const setCurrency = async (next: CurrencyCode) => {
     setCurrencyState(next);
+    if (!user) writeDemo('currency', next);
     if (user && user.emailVerified) {
       const userPath = `users/${user.uid}`;
       try {
@@ -272,7 +290,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     property: Property,
   ): Promise<'saved' | 'removed' | 'auth_required'> => {
     if (!user || !user.emailVerified) {
-      return 'auth_required';
+      const exists = guestSaved.some(item => item.propertyId === property.id);
+      setGuestSaved(prev => exists ? prev.filter(item => item.propertyId !== property.id) : [
+        ...prev, { propertyId: property.id, userId: 'demo', propertyTitle: property.title,
+          location: property.location, priceUsd: property.priceUsd, notes: '' }
+      ]);
+      return exists ? 'removed' : 'saved';
     }
     const safeId = property.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
     const docPath = `users/${user.uid}/savedProperties/${safeId}`;
@@ -301,7 +324,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateSavedNote = async (propertyId: string, notes: string) => {
-    if (!user || !user.emailVerified) return;
+    if (!user || !user.emailVerified) {
+      setGuestSaved(prev => prev.map(item => item.propertyId === propertyId ? { ...item, notes: notes.trim().slice(0, 400) } : item));
+      return;
+    }
     const safeId = propertyId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
     const docPath = `users/${user.uid}/savedProperties/${safeId}`;
     try {
@@ -323,14 +349,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     preferredDate: string;
     notes?: string;
   }): Promise<{ persisted: boolean; id?: string }> => {
-    if (!user || !user.emailVerified) {
-      return { persisted: false };
+    const activeUser = auth.currentUser;
+    if (!activeUser || !activeUser.emailVerified) {
+      const id = 'demo-' + crypto.randomUUID();
+      // Store only the sample service, residence and date, not submitted PII.
+      setGuestBookings(prev => [{
+        id, userId: 'demo', fullName: 'Demo visitor', email: '',
+        serviceType: payload.serviceType, propertyId: payload.propertyId,
+        propertyTitle: payload.propertyTitle, preferredDate: payload.preferredDate,
+        status: 'requested',
+      }, ...prev]);
+      return { persisted: false, id };
     }
 
     const colPath = 'consultations';
     try {
       const docRef = await addDoc(collection(db, colPath), {
-        userId: user.uid,
+        userId: activeUser.uid,
         fullName: payload.fullName.trim().slice(0, 100),
         email: payload.email.trim().slice(0, 160),
         phone: (payload.phone || '').trim().slice(0, 30),
@@ -350,7 +385,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const cancelConsultation = async (consultationId: string) => {
-    if (!user || !user.emailVerified) return;
+    if (!user || !user.emailVerified) {
+      setGuestBookings(prev => prev.map(item => item.id === consultationId ? { ...item, status: 'cancelled' } : item));
+      return;
+    }
     const docPath = `consultations/${consultationId}`;
     try {
       await updateDoc(doc(db, 'consultations', consultationId), {
@@ -403,8 +441,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAdmin,
         currency,
         setCurrency,
-        savedProperties,
-        consultations,
+        savedProperties: user?.emailVerified ? savedProperties : guestSaved,
+        consultations: user?.emailVerified ? consultations : guestBookings,
         allConsultations,
         signInWithGoogle,
         signOut,
