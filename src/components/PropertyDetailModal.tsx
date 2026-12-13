@@ -27,11 +27,10 @@ export function PropertyDetailModal({
   property,
   onClose,
   onBookViewing,
-  onRequestAuth,
   isCompared,
   onToggleCompare,
 }: PropertyDetailModalProps) {
-  const { user, currency, savedProperties, toggleSavedProperty } = useAuth();
+  const { currency, savedProperties, toggleSavedProperty } = useAuth();
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [downPaymentPct, setDownPaymentPct] = useState(30);
   const [interestRate, setInterestRate] = useState(5.75);
@@ -70,10 +69,6 @@ export function PropertyDetailModal({
   const pricePerSqft = Math.round(property.priceUsd / property.sqft);
 
   const handleSave = async () => {
-    if (!user) {
-      onRequestAuth(`Sign in to save ${property.title} to your shortlist.`);
-      return;
-    }
     setSaving(true);
     try {
       await toggleSavedProperty(property);
